@@ -4,6 +4,12 @@ function writeFloat32LE(view, offset, value) {
   view.setFloat32(offset, value, true);
 }
 
+function assertFiniteFloat32(value, label) {
+  if (!Number.isFinite(value) || !Number.isFinite(Math.fround(value))) {
+    throw new Error(`${label} is not representable as a finite float32 value`);
+  }
+}
+
 export function createBinarySTL(mesh, name = 'phyllotaxis-relief') {
   const triangleCount = mesh.triangles.length;
   const byteLength = 84 + triangleCount * 50;
@@ -20,11 +26,13 @@ export function createBinarySTL(mesh, name = 'phyllotaxis-relief') {
     const c = mesh.vertices[triangle[2]];
     const normal = triangleNormal(a, b, c);
     for (const value of normal) {
+      assertFiniteFloat32(value, 'STL normal');
       writeFloat32LE(view, offset, value);
       offset += 4;
     }
     for (const vertex of [a, b, c]) {
       for (const value of vertex) {
+        assertFiniteFloat32(value, 'STL vertex coordinate');
         writeFloat32LE(view, offset, value);
         offset += 4;
       }

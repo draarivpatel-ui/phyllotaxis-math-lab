@@ -18,15 +18,20 @@ export const DEFAULT_GEOMETRY_CONFIG = Object.freeze({
 
 export function normalizeGeometryConfig(overrides = {}) {
   const config = { ...DEFAULT_GEOMETRY_CONFIG, ...overrides };
-  config.seedCount = Math.max(1, Math.floor(config.seedCount));
-  config.radialSegments = Math.max(4, Math.floor(config.radialSegments));
-  config.angularSegments = Math.max(12, Math.floor(config.angularSegments));
-  for (const key of ['divergenceAngleDeg', 'radialScaleMm', 'tileRadiusMm', 'reliefHeightMm', 'seedBumpRadiusMm', 'maxBedWidthMm']) {
+  for (const key of ['seedCount', 'radialSegments', 'angularSegments', 'divergenceAngleDeg', 'radialScaleMm', 'tileRadiusMm', 'baseThicknessMm', 'domeHeightMm', 'reliefHeightMm', 'seedBumpRadiusMm', 'wallThicknessMm', 'rimHeightMm', 'maxBedWidthMm']) {
     if (!Number.isFinite(config[key])) throw new Error(`${key} must be finite`);
   }
-  for (const key of ['radialScaleMm', 'tileRadiusMm', 'reliefHeightMm', 'seedBumpRadiusMm']) {
+  config.seedCount = Math.floor(config.seedCount);
+  config.radialSegments = Math.floor(config.radialSegments);
+  config.angularSegments = Math.floor(config.angularSegments);
+  if (config.seedCount < 20 || config.seedCount > 900) throw new Error('seedCount must be between 20 and 900');
+  if (config.radialSegments < 4 || config.radialSegments > 128) throw new Error('radialSegments must be between 4 and 128');
+  if (config.angularSegments < 12 || config.angularSegments > 512) throw new Error('angularSegments must be between 12 and 512');
+  for (const key of ['radialScaleMm', 'tileRadiusMm', 'reliefHeightMm', 'seedBumpRadiusMm', 'maxBedWidthMm']) {
     if (config[key] <= 0) throw new Error(`${key} must be positive`);
   }
+  if (config.domeHeightMm < 0) throw new Error('domeHeightMm must be nonnegative');
+  if (config.rimHeightMm < 0) throw new Error('rimHeightMm must be nonnegative');
   if (config.wallThicknessMm < 2) throw new Error('wallThicknessMm must be at least 2.0 mm');
   if (config.baseThicknessMm < 2) throw new Error('baseThicknessMm must be at least 2.0 mm');
   config.maxBedWidthMm = Math.min(config.maxBedWidthMm, 180);
@@ -172,8 +177,12 @@ export function analyzeMesh(mesh) {
   let maxUpwardSlopeDeg = 0;
   let downwardNonBaseTriangles = 0;
   let degenerateTriangles = 0;
+  let nonFiniteVertexCount = 0;
 
   for (const vertex of mesh.vertices) {
+    for (const coordinate of vertex) {
+      if (!Number.isFinite(coordinate)) nonFiniteVertexCount += 1;
+    }
     minX = Math.min(minX, vertex[0]);
     maxX = Math.max(maxX, vertex[0]);
     minY = Math.min(minY, vertex[1]);
@@ -235,6 +244,7 @@ export function analyzeMesh(mesh) {
     nonManifoldEdgeCount: nonManifoldEdges.length,
     incorrectlyOrientedEdgeCount: incorrectlyOrientedEdges,
     degenerateTriangles,
+    nonFiniteVertexCount,
     downwardNonBaseTriangles,
     overhangSelfCheck: {
       passes: downwardNonBaseTriangles === 0,
@@ -264,6 +274,7 @@ export function validateDesign(overrides = {}) {
       && analysis.eulerCharacteristic === 2
       && analysis.positiveVolume
       && analysis.degenerateTriangles === 0
+      && analysis.nonFiniteVertexCount === 0
       && analysis.overhangSelfCheck.passes
       && analysis.boundsMm.width <= config.maxBedWidthMm + 1e-9
       && analysis.boundsMm.depth <= config.maxBedWidthMm + 1e-9

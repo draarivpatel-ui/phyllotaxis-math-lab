@@ -23,16 +23,27 @@ function resolveRequest(url) {
   } catch {
     return null;
   }
+  if (/[\x00-\x1f\x7f]/.test(pathname)) return null;
   const clean = normalize(pathname).replace(/^([/\\])+/, '');
   let filePath = resolve(join(root, clean));
   if (filePath !== root && !filePath.startsWith(root + sep)) return null;
+  const relative = filePath === root ? '' : filePath.slice(root.length + 1);
+  if (relative.split(sep).some((segment) => segment.startsWith('.'))) return null;
   if (!existsSync(filePath)) return null;
   if (statSync(filePath).isDirectory()) filePath = join(filePath, 'index.html');
+  if (filePath !== root && !filePath.startsWith(root + sep)) return null;
+  const finalRelative = filePath === root ? '' : filePath.slice(root.length + 1);
+  if (finalRelative.split(sep).some((segment) => segment.startsWith('.'))) return null;
   return existsSync(filePath) ? filePath : null;
 }
 
 const server = createServer((request, response) => {
-  const filePath = resolveRequest(request.url === '/' ? '/studio/index.html' : request.url);
+  if (request.url === '/') {
+    response.writeHead(302, { location: '/studio/index.html' });
+    response.end();
+    return;
+  }
+  const filePath = resolveRequest(request.url);
   if (!filePath) {
     response.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
     response.end('Not found');

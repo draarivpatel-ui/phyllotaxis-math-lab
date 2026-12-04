@@ -71,3 +71,22 @@ test('mesh topology has closed Euler-consistent edge incidence', () => {
   assert.equal(analysis.eulerCharacteristic, 2);
   assert.equal(mesh.triangles.length, 2 * 24 + 2 * (6 - 1) * 24 * 2 + 2 * 24);
 });
+
+test('nonfinite, out-of-range, and unbounded geometry inputs are rejected', () => {
+  for (const input of [
+    { seedCount: NaN }, { seedCount: Infinity }, { seedCount: 19 }, { seedCount: 901 },
+    { radialSegments: NaN }, { radialSegments: Infinity }, { radialSegments: 3 }, { radialSegments: 129 },
+    { angularSegments: NaN }, { angularSegments: Infinity }, { angularSegments: 11 }, { angularSegments: 513 },
+    { wallThicknessMm: NaN }, { baseThicknessMm: NaN }, { domeHeightMm: NaN }, { rimHeightMm: NaN },
+    { domeHeightMm: -0.1 }, { rimHeightMm: -0.1 },
+  ]) {
+    assert.throws(() => normalizeGeometryConfig(input), undefined, JSON.stringify(input));
+  }
+});
+
+test('mesh analysis reports nonfinite vertex coordinates explicitly', () => {
+  const mesh = generateReliefMesh({ seedCount: 20, radialSegments: 4, angularSegments: 12 });
+  mesh.vertices[0][2] = Infinity;
+  const analysis = analyzeMesh(mesh);
+  assert.equal(analysis.nonFiniteVertexCount, 1);
+});

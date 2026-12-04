@@ -31,12 +31,16 @@ export function vogelPoint(n, radialScale, divergenceAngleDeg = GOLDEN_ANGLE_DEG
 }
 
 export function vogelPoints(count, radialScale, divergenceAngleDeg = GOLDEN_ANGLE_DEG) {
+  if (!Number.isFinite(count) || count < 0) throw new Error('count must be a finite nonnegative number');
+  if (!Number.isFinite(radialScale) || !Number.isFinite(divergenceAngleDeg)) throw new Error('radialScale and divergenceAngleDeg must be finite');
   const points = [];
-  for (let n = 0; n < count; n += 1) points.push(vogelPoint(n, radialScale, divergenceAngleDeg));
+  for (let n = 0; n < Math.floor(count); n += 1) points.push(vogelPoint(n, radialScale, divergenceAngleDeg));
   return points;
 }
 
 export function continuedFraction(value, terms = 12) {
+  if (!Number.isFinite(value)) throw new Error('continued-fraction value must be finite');
+  if (!Number.isFinite(terms) || terms < 1) throw new Error('continued-fraction terms must be a finite positive number');
   const result = [];
   let x = Math.abs(value);
   for (let i = 0; i < terms; i += 1) {
@@ -70,6 +74,7 @@ export function convergents(coefficients) {
 }
 
 export function fibonacciSequence(limit) {
+  if (!Number.isFinite(limit)) throw new Error('Fibonacci limit must be finite');
   const sequence = [1, 1];
   while (sequence[sequence.length - 1] <= limit) {
     sequence.push(sequence[sequence.length - 1] + sequence[sequence.length - 2]);
@@ -113,6 +118,7 @@ export function nearestNeighborIndexHistogram(points) {
 }
 
 export function detectParastichies(divergenceAngleDeg = GOLDEN_ANGLE_DEG, seedCount = 233) {
+  if (!Number.isFinite(divergenceAngleDeg) || !Number.isFinite(seedCount)) throw new Error('divergenceAngleDeg and seedCount must be finite');
   const limit = Math.max(2, Math.floor(seedCount));
   const fractions = divergenceConvergents(divergenceAngleDeg, 18)
     .filter((entry, index, entries) => entry.denominator <= limit

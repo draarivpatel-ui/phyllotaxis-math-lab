@@ -24,14 +24,6 @@ body {
   padding: 2rem clamp(1rem, 4vw, 3rem) 1rem;
 }
 
-.eyebrow {
-  margin: 0 0 .3rem;
-  text-transform: uppercase;
-  letter-spacing: .14em;
-  color: var(--accent);
-  font-size: .75rem;
-  font-weight: 800;
-}
 
 h1 {
   margin: 0;
@@ -44,11 +36,6 @@ h2 {
   font-size: 1rem;
 }
 
-.lede {
-  max-width: 66rem;
-  color: var(--muted);
-  font-size: 1.06rem;
-}
 
 .layout {
   display: grid;

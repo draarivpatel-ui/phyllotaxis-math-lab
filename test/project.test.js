@@ -36,3 +36,48 @@ test('package is zero-dependency and exposes local test/start/export scripts', (
   assert.equal(packageJson.scripts.start, 'node scripts/serve.js');
   assert.equal(packageJson.scripts.export, 'node scripts/generate-stl.js --svg dist/phyllotaxis-pattern.svg');
 });
+
+test('studio keeps the title standalone and gives controls and canvas accessible names', () => {
+  const html = readFileSync(new URL('../studio/index.html', import.meta.url), 'utf8');
+  assert.equal(/class="eyebrow"|class="lede"/.test(html), false);
+  assert.match(html, /<label for="seedCount">/);
+  assert.match(html, /<label for="radialScale">/);
+  assert.match(html, /role="img"/);
+  assert.match(html, /numerical parastichy, packing, and continued-fraction readouts/);
+});
+
+test('local server redirects to the real studio path, rejects hostile paths, and stays alive', async () => {
+  const { spawn } = await import('node:child_process');
+  const { fileURLToPath } = await import('node:url');
+  const port = 19700 + Math.floor(Math.random() * 400);
+  const child = spawn(process.execPath, [fileURLToPath(new URL('../scripts/serve.js', import.meta.url))], {
+    env: { ...process.env, PORT: String(port) },
+    stdio: ['ignore', 'pipe', 'pipe'],
+  });
+  const base = `http://127.0.0.1:${port}`;
+  const deadline = Date.now() + 5000;
+  let started = false;
+  try {
+    while (Date.now() < deadline && !started) {
+      try {
+        const response = await fetch(`${base}/`, { redirect: 'manual' });
+        started = response.status === 302;
+      } catch {
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      }
+    }
+    assert.equal(started, true);
+    const rootResponse = await fetch(`${base}/`, { redirect: 'manual' });
+    assert.equal(rootResponse.status, 302);
+    assert.equal(rootResponse.headers.get('location'), '/studio/index.html');
+    assert.equal((await fetch(`${base}/studio/css/studio.css`)).status, 200);
+    assert.equal((await fetch(`${base}/studio/js/app.js`)).status, 200);
+    assert.equal((await fetch(`${base}/..%2f..%2f..%2fetc%2fpasswd`)).status, 404);
+    assert.equal((await fetch(`${base}/.git/config`)).status, 404);
+    assert.equal((await fetch(`${base}/%00`)).status, 404);
+    assert.equal((await fetch(`${base}/%`)).status, 404);
+    assert.equal(child.exitCode, null);
+  } finally {
+    child.kill();
+  }
+});

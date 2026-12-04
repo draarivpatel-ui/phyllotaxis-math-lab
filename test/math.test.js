@@ -80,3 +80,11 @@ test('nearest-neighbor statistics are deterministic', () => {
   assert.deepEqual(first, second);
   assert.ok(first.min <= first.mean && first.mean <= first.max);
 });
+
+test('nonfinite math inputs are rejected instead of silently looping or producing empty results', () => {
+  assert.throws(() => vogelPoints(Infinity, 2), /finite nonnegative/);
+  assert.throws(() => vogelPoints(NaN, 2), /finite nonnegative/);
+  assert.throws(() => continuedFraction(NaN), /finite/);
+  assert.throws(() => fibonacciSequence(Infinity), /finite/);
+  assert.throws(() => detectParastichies(GOLDEN_ANGLE_DEG, Infinity), /finite/);
+});

@@ -49,7 +49,12 @@ function readArgs(argv) {
       console.log('Usage: node scripts/generate-stl.js [--seeds 320] [--angle 137.507764] [--scale 4.35] [--dome-height 1.8] [--wall-thickness 2.4] [--out dist/phyllotaxis-relief.stl] [--svg dist/pattern.svg]');
       process.exit(0);
     }
-    if (numericArgs.has(key)) options[numericArgs.get(key)] = Number(value);
+    if (value === undefined) throw new Error(`Missing value for ${key}`);
+    if (numericArgs.has(key)) {
+      const numericValue = Number(value);
+      if (!Number.isFinite(numericValue)) throw new Error(`Expected finite numeric value for ${key}`);
+      options[numericArgs.get(key)] = numericValue;
+    }
     else if (stringArgs.has(key)) options[stringArgs.get(key)] = value;
     else throw new Error(`Unknown argument: ${key}`);
     i += 1;

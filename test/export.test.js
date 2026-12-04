@@ -57,3 +57,11 @@ test('SVG export is deterministic and contains all seed centers plus spiral laye
   assert.ok((first.match(/<path d=/g) || []).length > 10);
   assert.match(first, /id="parastichy-\d+"/);
 });
+
+test('binary STL writer rejects nonfinite or non-float32-representable coordinates', () => {
+  const mesh = generateReliefMesh({ seedCount: 20, radialSegments: 4, angularSegments: 12 });
+  mesh.vertices[0][2] = 1e39;
+  assert.throws(() => createBinarySTL(mesh, 'overflow'), /finite float32/);
+  mesh.vertices[0][2] = Infinity;
+  assert.throws(() => createBinarySTL(mesh, 'infinite'), /finite float32/);
+});
