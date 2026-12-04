@@ -82,8 +82,12 @@ if (!validation.passes) {
 } else {
   const stl = createBinarySTL(mesh, 'golden-angle-phyllotaxis-relief');
   const stlValidation = validateBinarySTL(stl, mesh.triangles.length);
-  if (!stlValidation.valid) {
-    console.error(JSON.stringify({ error: 'binary STL validation failed', detail: stlValidation.error }, null, 2));
+  const stlTopologyPasses = stlValidation.valid
+    && stlValidation.topology?.manifold
+    && stlValidation.topology?.positiveVolume
+    && stlValidation.topology?.eulerCharacteristic === 2;
+  if (!stlTopologyPasses) {
+    console.error(JSON.stringify({ error: 'binary STL validation failed', detail: stlValidation.error || stlValidation.topology }, null, 2));
     process.exitCode = 1;
   } else {
     const outputPath = resolve(options.out);
@@ -106,6 +110,7 @@ if (!validation.passes) {
         watertight: validation.analysis.watertight,
         manifold: validation.analysis.manifold,
         eulerCharacteristic: validation.analysis.eulerCharacteristic,
+        serializedStlTopologyValid: stlTopologyPasses,
         positiveVolume: validation.analysis.positiveVolume,
         volumeMm3: validation.analysis.signedVolumeMm3,
         overhangPasses: validation.analysis.overhangSelfCheck.passes,

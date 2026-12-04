@@ -1,4 +1,4 @@
-import { triangleNormal } from './geometry.js';
+import { analyzeMesh, triangleNormal } from './geometry.js';
 
 function writeFloat32LE(view, offset, value) {
   view.setFloat32(offset, value, true);
@@ -68,11 +68,42 @@ export function parseBinarySTL(buffer) {
   return { triangleCount, triangles, byteLength: bytes.byteLength };
 }
 
+const keyBuffer = new ArrayBuffer(4);
+const keyView = new DataView(keyBuffer);
+
+function float32Key(value) {
+  keyView.setFloat32(0, value);
+  return keyView.getUint32(0, true).toString(16).padStart(8, '0');
+}
+
+export function weldParsedSTL(parsed) {
+  const vertices = [];
+  const triangles = [];
+  const indices = new Map();
+  for (const triangle of parsed.triangles) {
+    const weldedTriangle = [];
+    for (const vertex of triangle.vertices) {
+      const key = vertex.map(float32Key).join(':');
+      if (!indices.has(key)) {
+        indices.set(key, vertices.length);
+        vertices.push(vertex);
+      }
+      weldedTriangle.push(indices.get(key));
+    }
+    triangles.push(weldedTriangle);
+  }
+  return { vertices, triangles };
+}
+
 export function validateBinarySTL(buffer, expectedTriangleCount = null) {
   try {
     const parsed = parseBinarySTL(buffer);
+    const weldedMesh = weldParsedSTL(parsed);
+    const topology = analyzeMesh(weldedMesh);
     return {
       valid: expectedTriangleCount === null || parsed.triangleCount === expectedTriangleCount,
+      weldedVertexCount: weldedMesh.vertices.length,
+      topology,
       ...parsed,
     };
   } catch (error) {

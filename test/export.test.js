@@ -21,7 +21,13 @@ test('binary STL has correct deterministic length, triangle count, and finite co
       assert.ok(Number.isFinite(value));
     }
   }
-  assert.equal(validateBinarySTL(stl, mesh.triangles.length).valid, true);
+  const validation = validateBinarySTL(stl, mesh.triangles.length);
+  assert.equal(validation.valid, true);
+  assert.equal(validation.weldedVertexCount, mesh.vertices.length);
+  assert.equal(validation.topology.manifold, true);
+  assert.equal(validation.topology.watertight, true);
+  assert.equal(validation.topology.positiveVolume, true);
+  assert.equal(validation.topology.eulerCharacteristic, 2);
 });
 
 test('binary STL bytes are deterministic', () => {

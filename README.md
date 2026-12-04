@@ -72,7 +72,7 @@ The suite uses only `node --test` and validates:
 - positive signed volume
 - bed-fit bounds at or below 180 × 180 mm
 - minimum 2.0 mm wall/base thickness constraints
-- binary STL size, structure, determinism, and truncation detection
+- binary STL size, structure, determinism, welded topology, and truncation detection
 - deterministic SVG structure and seed count
 
 ## Export STL and SVG

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, statSync } from 'node:fs';
-import { extname, join, normalize, resolve } from 'node:path';
+import { extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
@@ -17,10 +17,15 @@ const types = new Map([
 ]);
 
 function resolveRequest(url) {
-  const pathname = decodeURIComponent(new URL(url, 'http://local').pathname);
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(url, 'http://local').pathname);
+  } catch {
+    return null;
+  }
   const clean = normalize(pathname).replace(/^([/\\])+/, '');
   let filePath = resolve(join(root, clean));
-  if (!filePath.startsWith(root)) return null;
+  if (filePath !== root && !filePath.startsWith(root + sep)) return null;
   if (!existsSync(filePath)) return null;
   if (statSync(filePath).isDirectory()) filePath = join(filePath, 'index.html');
   return existsSync(filePath) ? filePath : null;
