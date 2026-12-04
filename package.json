@@ -1,0 +1,13 @@
+{
+  "name": "phyllotaxis-math-lab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Zero-dependency parametric golden-angle phyllotaxis mathematics, STL, SVG, and Canvas studio",
+  "scripts": {
+    "test": "node --test",
+    "start": "node scripts/serve.js",
+    "export": "node scripts/generate-stl.js --svg dist/phyllotaxis-pattern.svg"
+  },
+  "license": "CC-BY-4.0"
+}

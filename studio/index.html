@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Golden-Angle Phyllotaxis Math Studio</title>
+  <link rel="stylesheet" href="./css/studio.css">
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <p class="eyebrow">Offline parametric mathematics laboratory</p>
+      <h1>Golden-Angle Phyllotaxis Studio</h1>
+      <p class="lede">Explore Vogel's model <code>r = c√n, θ = nα</code>, compare divergence angles, reveal Fibonacci parastichies, and export fabrication-ready geometry.</p>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="panel controls" aria-label="Model controls">
+      <section>
+        <h2>Pattern</h2>
+        <label>Seed count <output id="seedCountOut">320</output>
+          <input id="seedCount" type="range" min="20" max="900" step="1" value="320">
+        </label>
+        <label>Radial scale c <output id="radialScaleOut">4.35</output>
+          <input id="radialScale" type="range" min="1.2" max="7" step="0.05" value="4.35">
+        </label>
+        <label>Divergence angle α (degrees)
+          <input id="angle" type="number" min="0" max="360" step="0.000001" value="137.507764">
+        </label>
+        <div class="preset-grid" aria-label="Angle presets">
+          <button data-angle="137.50776405003785">Golden</button>
+          <button data-angle="137.5">55/144 rational</button>
+          <button data-angle="137.52808988764045">34/89 rational</button>
+          <button data-angle="149.11688245431426">√2 irrational</button>
+          <button data-angle="50.96548244639943">π irrational</button>
+          <button data-angle="258.52169095839965">e irrational</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>Compare</h2>
+        <label class="check"><input id="compareEnabled" type="checkbox"> Overlay comparison angle</label>
+        <label>Comparison α
+          <input id="compareAngle" type="number" min="0" max="360" step="0.000001" value="137.5">
+        </label>
+        <label class="check"><input id="showParastichies" type="checkbox" checked> Trace detected spiral families</label>
+      </section>
+
+      <section>
+        <h2>Export</h2>
+        <button id="exportSvg" class="action">Download SVG pattern</button>
+        <button id="exportStl" class="action primary">Generate + download STL</button>
+        <p class="note">Exports are generated locally in this browser. No network, account, cloud service, or external library is used.</p>
+      </section>
+    </aside>
+
+    <section class="canvas-panel">
+      <canvas id="studioCanvas" width="1100" height="1100" aria-label="Interactive phyllotaxis canvas"></canvas>
+      <div class="readouts">
+        <article>
+          <h2>Detected parastichies</h2>
+          <p id="parastichyReadout" class="big-number">—</p>
+          <p id="fibonacciReadout">—</p>
+        </article>
+        <article>
+          <h2>Packing regularity</h2>
+          <p id="packingReadout" class="big-number">—</p>
+          <p>Lower nearest-neighbor variation generally indicates more uniform packing.</p>
+        </article>
+        <article>
+          <h2>Continued fraction</h2>
+          <p id="fractionReadout">—</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Built as a zero-dependency, local-only HTML5 Canvas study. STL self-checks accompany the command-line exporter.</p>
+  </footer>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
