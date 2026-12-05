@@ -129,4 +129,4 @@ This repository contains mathematics, CAD geometry, export tooling, and validati
 
 ## License
 
-Content and code are marked CC-BY-4.0 in `package.json` for draft contest purposes. Replace or supplement that designation if your target publication requires a different license.
+Content and code are released under the MIT license in `LICENSE`.

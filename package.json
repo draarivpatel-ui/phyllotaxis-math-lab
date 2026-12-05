@@ -9,5 +9,5 @@
     "start": "node scripts/serve.js",
     "export": "node scripts/generate-stl.js --svg dist/phyllotaxis-pattern.svg"
   },
-  "license": "CC-BY-4.0"
+  "license": "MIT"
 }
